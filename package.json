@@ -1,6 +1,6 @@
 {
   "name": "luna-rp",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Luna RP Studio — Native Android APK wrapper (Capacitor)",
   "scripts": {
