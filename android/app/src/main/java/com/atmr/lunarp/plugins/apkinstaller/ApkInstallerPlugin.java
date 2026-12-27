@@ -49,7 +49,10 @@ public class ApkInstallerPlugin extends Plugin {
         }
 
         try {
-            String cleanPath = filePath.startsWith("file://") ? filePath.substring(7) : filePath;
+            Uri parsed = Uri.parse(filePath);
+            String cleanPath = "file".equalsIgnoreCase(parsed.getScheme()) && parsed.getPath() != null
+                ? parsed.getPath()
+                : (filePath.startsWith("file://") ? filePath.substring(7) : filePath);
             File apkFile = new File(cleanPath);
 
             if (!apkFile.exists()) {

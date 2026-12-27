@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -10,8 +10,8 @@
     <meta name="theme-color" content="#0c0d0e">
     <title>Luna RP • Roleplay Studio</title>
     <link rel="manifest" href="/manifest.json">
-    <link rel="icon" type="image/png" href="/avatars/luna.png">
-    <link rel="apple-touch-icon" href="/avatars/luna.png">
+    <link rel="icon" type="image/png" href="/icons/icon-192.png">
+    <link rel="apple-touch-icon" href="/icons/icon-192.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -21,9 +21,12 @@
     <div id="app" class="app-container">
         <!-- Top App Bar -->
         <header class="top-bar">
-            <button type="button" class="character-header-info" id="btn-open-character" aria-label="Open character, scenarios, and chats">
+            <button type="button" class="character-header-info" id="btn-open-character" aria-label="Open character, scenarios, session settings, and chats">
                 <div class="avatar-wrapper">
-                    <img id="header-avatar" src="/avatars/luna.png" alt="Character Avatar" class="avatar-img">
+                    <img id="header-avatar" src="/avatars/luna-thumb.jpg" alt="Character Avatar" class="avatar-img" width="40" height="40">
+                    <span id="header-assistant-icon" class="assistant-avatar-tile hidden" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/></svg>
+                    </span>
                     <span class="status-indicator" aria-hidden="true"></span>
                 </div>
                 <div class="char-meta">
@@ -40,6 +43,10 @@
                     <span class="pill-dot" id="active-model-dot"></span>
                     <span id="active-model-name" class="pill-text">Nemotron 550B</span>
                     <svg class="chevron-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+
+                <button type="button" id="btn-open-new-chat" class="icon-btn icon-btn-primary" title="New Chat" aria-label="Start new chat">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
                 </button>
 
                 <button type="button" id="btn-open-gallery" class="icon-btn" title="Scene Gallery" aria-label="Open scene visuals gallery">
@@ -65,7 +72,7 @@
         <!-- Bottom Input Bar -->
         <footer class="input-dock">
             <div class="input-wrapper">
-                <button type="button" id="btn-quick-illustrate" class="dock-action-btn" title="Illustrate Latest Scene (2x)" aria-label="Illustrate latest scene">
+                <button type="button" id="btn-quick-illustrate" class="dock-action-btn" title="Illustrate Latest Scene" aria-label="Illustrate latest scene">
                     <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
                 </button>
 
@@ -78,6 +85,57 @@
             </div>
         </footer>
 
+        <!-- Slide Drawer: Quick New Chat -->
+        <div id="drawer-new-chat" class="drawer-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="drawer-new-chat-title">
+            <div class="drawer-sheet new-chat-sheet">
+                <div class="drawer-handle"></div>
+                <div class="drawer-header">
+                    <h3 id="drawer-new-chat-title">New Chat</h3>
+                    <button type="button" class="drawer-close-btn" data-close="drawer-new-chat" aria-label="Close new chat menu">&times;</button>
+                </div>
+                <div class="drawer-body">
+                    <button type="button" id="btn-start-assistant-chat" class="new-chat-hero-card">
+                        <span class="new-chat-hero-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/></svg>
+                        </span>
+                        <span class="new-chat-hero-copy">
+                            <span class="new-chat-hero-title-row">
+                                <span class="new-chat-hero-title">Freeform AI Assistant</span>
+                                <span class="tag">No Character</span>
+                            </span>
+                            <span class="new-chat-hero-desc">Start empty with a helpful assistant that follows any story prompt, character, setting, or rules you bring.</span>
+                        </span>
+                        <svg class="new-chat-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                    </button>
+
+                    <div class="settings-divider"></div>
+
+                    <div class="new-chat-char-block">
+                        <div class="section-row-header">
+                            <h4 class="section-title">Start with a character</h4>
+                            <span id="new-chat-selected-name" class="section-count"></span>
+                        </div>
+                        <div class="characters-strip" id="new-chat-chars-strip"></div>
+
+                        <div class="action-buttons-row">
+                            <button type="button" id="btn-start-char-blank" class="btn-primary">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                                Blank Start
+                            </button>
+                            <button type="button" id="btn-start-char-intro" class="btn-primary-outline">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                                With Intro
+                            </button>
+                        </div>
+                        <label class="toggle-row compact-toggle" for="new-chat-include-scenario">
+                            <input type="checkbox" id="new-chat-include-scenario">
+                            <span>Include character's default scenario on Blank Start</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- Slide Drawer: Models & API Settings -->
         <div id="drawer-models" class="drawer-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="drawer-models-title">
             <div class="drawer-sheet">
@@ -87,7 +145,7 @@
                     <button type="button" class="drawer-close-btn" data-close="drawer-models" aria-label="Close models drawer">&times;</button>
                 </div>
                 <div class="drawer-body">
-                    <p class="section-desc">Verified free NVIDIA NIM models and frontier Claude models.</p>
+                    <p class="section-desc">Verified live free models across NVIDIA NIM and OpenRouter.</p>
 
                     <div class="models-list" id="models-list"></div>
 
@@ -142,20 +200,30 @@
                     </div>
                     <div class="characters-strip" id="characters-strip"></div>
 
-                    <!-- Active Character Card Summary -->
+                    <!-- Active Character / Mode Summary -->
                     <div class="char-summary-card">
-                        <img id="card-char-avatar" src="/avatars/luna.png" class="summary-avatar" alt="Character">
+                        <img id="card-char-avatar" src="/avatars/luna-thumb.jpg" class="summary-avatar" alt="Character" width="56" height="56">
+                        <span id="card-assistant-icon" class="summary-assistant-tile hidden" aria-hidden="true">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/></svg>
+                        </span>
                         <div class="summary-info">
-                            <h4 id="card-char-name">Luna</h4>
+                            <div class="summary-name-row">
+                                <h4 id="card-char-name">Luna</h4>
+                                <button type="button" id="btn-delete-char" class="char-del-btn hidden" title="Delete imported character" aria-label="Delete imported character">Delete</button>
+                            </div>
                             <p id="card-char-tagline" class="summary-tagline">21 y/o • BPD Girlfriend • Clingy &amp; Passionate</p>
                             <div class="psych-tags" id="card-char-tags"></div>
                         </div>
                     </div>
 
-                    <div class="action-buttons-row">
+                    <div class="action-buttons-row action-buttons-wrap">
                         <button type="button" id="btn-new-chat" class="btn-primary-outline">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-                            New Chat
+                            <span id="btn-new-chat-label">New Chat</span>
+                        </button>
+                        <button type="button" id="btn-new-blank-chat" class="btn-primary-outline">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                            Blank Start
                         </button>
                         <button type="button" id="btn-export-chat" class="btn-primary-outline">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -163,11 +231,54 @@
                         </button>
                     </div>
 
-                    <h4 class="section-title">Scenario Hooks</h4>
-                    <div class="scenarios-list" id="scenarios-list"></div>
+                    <!-- Per-Session Story Prompt & Settings -->
+                    <details id="session-settings-details" class="session-settings-box">
+                        <summary>
+                            <span>Session Prompt &amp; Settings</span>
+                            <span class="session-settings-summary-right">
+                                <span id="session-settings-hint" class="settings-hint-pill">Custom</span>
+                            </span>
+                        </summary>
+                        <div class="session-settings-fields">
+                            <div class="form-group">
+                                <label for="session-title-input">Session Title (optional)</label>
+                                <input type="text" id="session-title-input" maxlength="80" placeholder="Auto-named from your first message">
+                            </div>
+                            <div class="form-group" id="session-style-group">
+                                <label for="session-style-select">Assistant Mode</label>
+                                <select id="session-style-select">
+                                    <option value="adaptive">Adaptive (Helpful Assistant + Roleplay)</option>
+                                    <option value="roleplay">Immersive RP (*actions* &amp; &quot;dialogue&quot;)</option>
+                                    <option value="storyteller">Storyteller / Game Master</option>
+                                    <option value="chat">Plain Helpful Chat</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="session-system-prompt">Story Prompt / System Instructions</label>
+                                <textarea id="session-system-prompt" rows="4" maxlength="8000" placeholder="Describe the world, tone, POV, character(s), or rules for this chat..."></textarea>
+                            </div>
+                            <label class="toggle-row" for="session-include-persona">
+                                <input type="checkbox" id="session-include-persona">
+                                <span>Include your persona (<code>{{user}}</code>) in this chat</span>
+                            </label>
+                            <label class="toggle-row" id="session-card-scenario-row" for="session-include-card-scenario">
+                                <input type="checkbox" id="session-include-card-scenario">
+                                <span>Include character card&apos;s default scenario</span>
+                            </label>
+                        </div>
+                    </details>
+
+                    <div id="scenarios-section" class="scenarios-section">
+                        <h4 class="section-title">Scenario Hooks</h4>
+                        <div class="scenarios-list" id="scenarios-list"></div>
+                    </div>
 
                     <div class="settings-divider"></div>
-                    <h4 class="section-title">Saved Sessions</h4>
+                    <div class="section-row-header">
+                        <h4 class="section-title">Saved Sessions</h4>
+                        <span id="sessions-count" class="section-count"></span>
+                    </div>
+                    <input type="search" id="input-search-sessions" class="session-search hidden" placeholder="Search saved chats..." aria-label="Search saved chats" autocomplete="off">
                     <div class="sessions-list" id="sessions-list"></div>
                 </div>
             </div>
@@ -188,7 +299,7 @@
                     </div>
                     <div class="form-group">
                         <label for="persona-desc">Your Appearance &amp; Dynamic</label>
-                        <textarea id="persona-desc" rows="4" placeholder="Loving boyfriend and Favorite Person. Gentle, protective, grounding, and deeply affectionate."></textarea>
+                        <textarea id="persona-desc" rows="4" placeholder="Your appearance, personality, and dynamic when {{user}} persona is enabled."></textarea>
                     </div>
                     <button type="button" id="btn-save-persona" class="btn-primary">Save Persona</button>
 
@@ -211,9 +322,9 @@
                     <button type="button" class="drawer-close-btn" data-close="drawer-gallery" aria-label="Close gallery drawer">&times;</button>
                 </div>
                 <div class="drawer-body">
-                    <p class="section-desc">Saved 2x scene illustrations across your chats.</p>
+                    <p class="section-desc">Saved scene illustrations across your chats. Free tier generates 1 image every 45s.</p>
                     <div id="gallery-grid" class="gallery-grid">
-                        <p class="empty-gallery-text">No scenes illustrated yet. Tap the camera icon on any message to generate 2 scene visuals.</p>
+                        <p class="empty-gallery-text">No scenes illustrated yet. Tap the camera icon on any message to illustrate the moment.</p>
                     </div>
                 </div>
             </div>
@@ -232,6 +343,25 @@
                     <div class="action-buttons-row">
                         <button type="button" id="btn-save-edit" class="btn-primary">Save Changes</button>
                         <button type="button" id="btn-save-edit-regen" class="btn-primary-outline hidden">Save &amp; Regenerate</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Sheet: Custom Scene Prompt -->
+        <div id="modal-scene-prompt" class="drawer-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-scene-title">
+            <div class="drawer-sheet">
+                <div class="drawer-handle"></div>
+                <div class="drawer-header">
+                    <h3 id="modal-scene-title">Custom Scene Prompt</h3>
+                    <button type="button" class="drawer-close-btn" id="btn-close-scene-prompt" aria-label="Close scene prompt editor">&times;</button>
+                </div>
+                <div class="drawer-body">
+                    <p class="section-desc">Leave blank to auto-craft from the latest roleplay moment, or describe the exact scene.</p>
+                    <textarea id="scene-prompt-textarea" class="edit-textarea" rows="5" maxlength="480" placeholder="manhwa semi-realistic digital painting, warm lamp light..."></textarea>
+                    <div class="action-buttons-row">
+                        <button type="button" id="btn-scene-auto" class="btn-primary-outline">Auto Generate</button>
+                        <button type="button" id="btn-scene-submit" class="btn-primary">Generate Scene</button>
                     </div>
                 </div>
             </div>

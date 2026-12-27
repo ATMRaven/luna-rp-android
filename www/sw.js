@@ -1,4 +1,4 @@
-const CACHE_NAME = 'luna-rp-shell-v3';
+const CACHE_NAME = 'luna-rp-shell-v5';
 const SHELL_ASSETS = [
     '/',
     '/index.html',
@@ -6,7 +6,8 @@ const SHELL_ASSETS = [
     '/download-app.js',
     '/app.js',
     '/manifest.json',
-    '/avatars/luna.png'
+    '/avatars/luna-thumb.jpg',
+    '/icons/icon-192.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -27,8 +28,13 @@ self.addEventListener('fetch', (event) => {
     const req = event.request;
     const url = new URL(req.url);
 
-    // Always go straight to network for API calls and non-GET requests
-    if (req.method !== 'GET' || url.pathname.startsWith('/api/')) {
+    // Always go straight to network for API calls, cross-origin non-GET, or non-http(s) requests
+    if (req.method !== 'GET' || !url.protocol.startsWith('http') || url.pathname.startsWith('/api/')) {
+        return;
+    }
+
+    // Never cache volatile image-generation proxies
+    if (url.origin !== self.location.origin) {
         return;
     }
 
@@ -36,12 +42,19 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
         fetch(req)
             .then((res) => {
-                if (res && res.status === 200 && url.origin === self.location.origin) {
+                if (res && res.status === 200) {
                     const copy = res.clone();
-                    caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+                    caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
                 }
                 return res;
             })
-            .catch(() => caches.match(req))
+            .catch(async () => {
+                const cached = await caches.match(req);
+                if (cached) return cached;
+                if (req.mode === 'navigate') {
+                    return caches.match('/index.html');
+                }
+                return new Response('Offline', { status: 503 });
+            })
     );
 });
